@@ -12,9 +12,27 @@
     <ClCompile Include="src\config.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\codec.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\pool.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sha256.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\core\config.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\core\codec.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\core\pool.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\core\sha256.h">
       <Filter>include</Filter>
     </ClInclude>
   </ItemGroup>

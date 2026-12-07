@@ -20,7 +20,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\config.cpp" />
+    <ClCompile Include="src\codec.cpp" />
+    <ClCompile Include="src\pool.cpp" />
+    <ClCompile Include="src\sha256.cpp" />
     <ClInclude Include="include\core\config.h" />
+    <ClInclude Include="include\core\codec.h" />
+    <ClInclude Include="include\core\pool.h" />
+    <ClInclude Include="include\core\sha256.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
