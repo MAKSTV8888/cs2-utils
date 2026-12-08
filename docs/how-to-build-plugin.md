@@ -1,60 +1,58 @@
 # Как собрать плагин cs2_bridge
 
 Плагин — единственная часть, которую нельзя проверить без Windows и IDA.
-Ниже — последовательность, которая должна сработать с первого раза.
+Собирается прямо в Visual Studio, как остальные проекты. CMake не нужен.
 
 ## 1. SDK
 
-С IDA 9.2 SDK открыт. Берём версию под твою IDA:
+С IDA 9.2 SDK открыт, лицензия Hex-Rays не требуется:
 
 **https://github.com/HexRaysSA/ida-sdk/releases**
 
-Для 9.3 подойдёт `v9.3.1-sdk.1` — файл `ida-sdk-windows.zip` (около 12 МБ).
+Для 9.3 берём `v9.3.1-sdk.1` → `ida-sdk-windows.zip` (около 12 МБ).
 
 ```bat
 mkdir C:\idasdk
-:: распаковать архив так, чтобы получилось C:\idasdk\include, C:\idasdk\lib
+:: распаковать архив так, чтобы получилось:
+::   C:\idasdk\include\
+::   C:\idasdk\lib\x64_win_vc_64\
 setx IDASDK C:\idasdk
 ```
 
-`setx` — чтобы переменная сохранилась между сессиями. После этого **закрыть и открыть** консоль.
+`setx` сохраняет переменную между сессиями. После этого **закрыть и заново
+открыть Visual Studio** — иначе она не увидит `IDASDK`.
 
-## 2. ida-cmake
+## 2. Сборка
 
-Официальная система сборки, кладётся внутрь SDK:
+Открыть `cs2-utils.sln`, проект **cs2_bridge**, конфигурация `Release | x64`, F5.
 
-```bat
-git clone https://github.com/allthingsida/ida-cmake.git %IDASDK%\ida-cmake
-```
-
-## 3. Сборка
+Или из консоли:
 
 ```bat
-cd contrib\ida_plugin
-cmake -B build -G "Visual Studio 17 2022" -A x64
-cmake --build build --config Release
+msbuild cs2-utils.sln /p:Configuration=Release /p:Platform=x64 /t:cs2_bridge
 ```
 
-Результат: `build\Release\cs2_bridge_9.dll`.
+Результат: `bin\Release\plugins\cs2_bridge_9.dll`.
 
-Нужен CMake 3.27+ (https://cmake.org/download/, при установке отметить «Add to PATH»).
+Опция `PLUGIN` экспортируется через `contrib/ida_plugin/exports.def` — без этого
+IDA не увидит плагин.
 
-## 4. Установка
+## 3. Установка
 
-Плагин не копируется в `%APPDATA%\Hex-Rays\IDA Pro\plugins`. Программа подсовывает
-свой профиль через переменную `IDAUSR`:
+Плагин не копируется в `%APPDATA%\Hex-Rays\IDA Pro\plugins`. Программа
+подсовывает свой профиль через `IDAUSR`:
 
 ```bat
 mkdir D:\cs2-utils\ida_user\plugins
-copy cs2_bridge_9.dll D:\cs2-utils\ida_user\plugins\
-set IDAUSR=D:\cs2-utils\ida_user
+copy bin\Release\plugins\cs2_bridge_9.dll D:\cs2-utils\ida_user\plugins\
 ```
 
-Для ручной проверки можно скопировать в пользовательскую папку плагинов, но потом удалить.
+Дальше IDA запускается с `IDAUSR=D:\cs2-utils\ida_user` — этим занимается
+сама программа, вручную ничего делать не надо.
 
-## 5. Проверка
+## 4. Проверка
 
-1. Запустить IDA, открыть любой `.dll`.
+1. Открыть любой `.dll` в IDA.
 2. В Output window должно появиться:
    ```
    [cs2_bridge] listening on 127.0.0.1:53412 (port file: C:\Users\...\bridge.port)
@@ -65,7 +63,7 @@ set IDAUSR=D:\cs2-utils\ida_user
 type %LOCALAPPDATA%\cs2-utils\bridge.port
 ```
 
-4. Пни мост (PowerShell):
+4. Пнуть мост (PowerShell):
 
 ```powershell
 $port = Get-Content "$env:LOCALAPPDATA\cs2-utils\bridge.port"
@@ -82,19 +80,11 @@ $r.ReadLine()
 {"id":1,"ok":true,"result":{"version":"0.1.0","ida":"9.3","input":"...","imagebase":...,"autoanalysis":true}}
 ```
 
-## Что делать, если не собралось
+## Если не собралось
 
 | Ошибка | Причина |
 |---|---|
-| `Не задана переменная окружения IDASDK` | не перезапущена консоль после `setx` |
-| `find_package(idasdk)` не находит | не склонирован `ida-cmake` в `%IDASDK%\ida-cmake` |
-| `ida_add_plugin` неизвестна | CMake старше 3.27 |
-| Ошибки в `bridge_server.cpp` | нет `ws2_32` — проверить `target_link_libraries` |
-
-## Известные ограничения
-
-- Плагин собирается под 9.x. Для 8.x SDK в открытом доступе нет — при необходимости
-  берётся из установленной IDA 8.x или у Hex-Rays по лицензии.
-- Сервер слушает только `127.0.0.1`, наружу не выходит.
-- Один клиент за раз: программа — единственный потребитель, а доступ к базе IDA
-  всё равно сериализуется через `execute_sync`.
+| `cannot open include file: 'ida.hpp'` | не задан `IDASDK` или не перезапущена Visual Studio |
+| `cannot open file 'ida.lib'` | в SDK нет `lib\x64_win_vc_64` — распакован не тот архив |
+| `LNK2001: PLUGIN` | не подключён `exports.def` как Module Definition File |
+| `PLUGIN` объявлен, но IDA его не видит | собрана x86-версия вместо x64 |
