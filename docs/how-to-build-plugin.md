@@ -1,7 +1,10 @@
 # Как собрать плагин cs2_bridge
 
-Плагин — единственная часть, которую нельзя проверить без Windows и IDA.
-Собирается прямо в Visual Studio, как остальные проекты. CMake не нужен.
+Готовый `cs2_bridge_9.dll` уже лежит в `dist/ida_plugin/` — собран под IDA 9.3.1,
+x86-64. Можно сразу ставить и проверять, ничего не собирая.
+
+Собирать самому нужно, если правишь код. Сборка — в Visual Studio, как остальные
+проекты. CMake не нужен.
 
 ## 1. SDK
 
@@ -9,20 +12,30 @@
 
 **https://github.com/HexRaysSA/ida-sdk/releases**
 
-Для 9.3 берём релиз `v9.3.1-sdk.1` и файл **`ida-sdk-9.3.1-sdk.1-windows.zip`** (11.6 МБ).
+**В релизных архивах `include/` и `lib/` нет.** Проверено: и в `ida-sdk-windows.zip`
+(4.8 МБ), и в `ida-sdk-9.3.1-sdk.1-windows.zip` (11.6 МБ) лежит только runtime —
+`cfg`, `loaders`, `plugins`, `procs`, `idc`, `makefile`. Заголовков `ida.hpp` там
+нет вообще.
 
-В том же релизе лежит `ida-sdk-windows.zip` (4.8 МБ) — это НЕ SDK, а только
-runtime-часть (`cfg`, `loaders`, `plugins`, `procs`, `idc`, `makefile`). Заголовков
-`ida.hpp` и `ida.lib` в нём нет, собрать плагин не получится.
-
-В архиве три папки: `sdk`, `idapython`, `dbgsrv`. Нужна `sdk`.
+Полный SDK (с `include/` и `lib/`) лежит только в исходниках репозитория:
 
 ```bat
-:: распаковать архив в C:\idasdk2  → получится C:\idasdk2\sdk\
-dir /s /b C:\idasdk2\sdk\ida.hpp     :: C:\idasdk2\sdk\include\ida.hpp
-dir /s /b C:\idasdk2\sdk\ida.lib     :: C:\idasdk2\sdk\lib\x64_win_vc_64\ida.lib
-setx IDASDK C:\idasdk2\sdk
+:: скачать архив тега и распаковать
+:: https://codeload.github.com/HexRaysSA/ida-sdk/tar.gz/refs/tags/v9.3.1-sdk.1
+:: внутри: ida-sdk-9.3.1-sdk.1\src\  ← это и есть IDASDK
 ```
+
+```bat
+dir /s /b C:\idasdk\src\ida.hpp
+:: → C:\idasdk\src\include\ida.hpp
+dir /s /b C:\idasdk\src\ida.lib
+:: → C:\idasdk\src\lib\x64_win_64\ida.lib     (именно x64_win_64, не x64_win_vc_64)
+
+setx IDASDK C:\idasdk\src
+```
+
+Имя папки в 9.3 — `x64_win_64`. В более старых SDK было `x64_win_vc_64`;
+в `.vcxproj` прописан первый вариант.
 
 `setx` сохраняет переменную между сессиями. После этого **закрыть и заново
 открыть Visual Studio** — иначе она не увидит `IDASDK`.

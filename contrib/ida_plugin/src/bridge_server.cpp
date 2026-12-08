@@ -5,6 +5,9 @@
 #include <bridge.h>
 #include <commands.h>
 
+#include <ida.hpp>
+#include <kernwin.hpp>
+
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <windows.h>
@@ -29,25 +32,33 @@ namespace bridge {
 
         // IDA живёт в одном потоке, а сервер — в другом. Все обращения к базе
         // должны идти через execute_sync, иначе получим падение.
-        struct SyncPayload {
-            const std::string* request;
-            std::string* response;
+        //
+        // В 9.3 execute_sync принимает только exec_request_t, формы с
+        // указателем на функцию с void* больше нет.
+        class CommandRequest : public exec_request_t {
+        public:
+            CommandRequest(const std::string& req, std::string& out)
+                : request_(req), response_(out) {}
+
+            ssize_t idaapi execute() override {
+                response_ = commands::handle(request_);
+                return 0;
+            }
+
+        private:
+            const std::string& request_;
+            std::string& response_;
         };
 
-        int idaapi syncThunk(void* ud) {
-            auto* p = static_cast<SyncPayload*>(ud);
-            *p->response = commands::handle(*p->request);
-            return 1;
-        }
-
         std::string dispatch(const std::string& request) {
-            SyncPayload payload{&request, nullptr};
             std::string response;
-            payload.response = &response;
 
             // MFF_WRITE — разрешаем команды, меняющие базу (set_name, set_cmt).
-            if (!execute_sync(syncThunk, MFF_WRITE, &payload))
-                return R"({"ok":false,"error":"execute_sync failed"})";
+            CommandRequest req(request, response);
+            execute_sync(req, MFF_WRITE);
+
+            if (response.empty())
+                return R"({"id":0,"ok":false,"error":"execute_sync failed"})";
 
             return response;
         }
@@ -123,7 +134,7 @@ namespace bridge {
                 return {};
 
             char buf[32];
-            std::snprintf(buf, sizeof(buf), "%u", ntohs(addr.sin_port));
+            qsnprintf(buf, sizeof(buf), "%u", ntohs(addr.sin_port));
             f << buf << "\n";
             return buf;
         }

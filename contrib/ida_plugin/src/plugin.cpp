@@ -9,6 +9,8 @@
 #include <loader.hpp>
 #include <kernwin.hpp>
 
+#include <windows.h>
+
 #include <bridge.h>
 
 #include <string>
@@ -44,6 +46,8 @@ namespace {
         }
 
         bool idaapi run(size_t) override {
+            // Плагин запускается сам при загрузке базы, но если сервер упал —
+            // попробуем поднять его по нажатию в меню.
             if (!bridge::isRunning()) {
                 started = bridge::start(resolvePortFile());
                 if (!started) {
@@ -51,7 +55,7 @@ namespace {
                     return false;
                 }
             }
-            info("cs2_bridge активен, порт в файле %s", resolvePortFile().c_str());
+            msg("[cs2_bridge] активен, порт в файле %s\n", resolvePortFile().c_str());
             return true;
         }
     };
@@ -66,9 +70,8 @@ plugin_t PLUGIN = {
     IDP_INTERFACE_VERSION,
     PLUGIN_MULTI,           // несколько баз в одном процессе IDA
     init,
-    nullptr,                // term — работа делает деструктор контекста
-    nullptr,
-    nullptr,
+    nullptr,                // term — для PLUGIN_MULTI обязан быть nullptr
+    nullptr,                // run  — для PLUGIN_MULTI обязан быть nullptr
     "cs2_bridge: мост к cs2-utils",   // комментарий в статусной строке
     "Мост между cs2-utils и открытой базой IDA.\n"
     "\n"

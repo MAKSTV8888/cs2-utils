@@ -4,7 +4,7 @@
     Сборка плагина через Visual Studio, без CMake.
 
     Путь к IDA SDK берётся из переменной окружения IDASDK
-    (Например: C:\idasdk). Внутри должны быть include\ и lib\x64_win_vc_64\.
+    (Например: C:\idasdk). Внутри должны быть include\ и lib\x64_win_64\.
 
     Проверить, откуда Visual Studio получит переменную: она видна только
     если процесс VS запущен уже после setx. Если переменная не видна —
@@ -71,7 +71,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(IdaSdkDir)\lib\x64_win_vc_64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(IdaSdkDir)\lib\x64_win_64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ida.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ExportAllSymbols>false</ExportAllSymbols>
       <ModuleDefinitionFile>exports.def</ModuleDefinitionFile>
@@ -91,7 +91,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(IdaSdkDir)\lib\x64_win_vc_64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(IdaSdkDir)\lib\x64_win_64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ida.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ModuleDefinitionFile>exports.def</ModuleDefinitionFile>
     </Link>

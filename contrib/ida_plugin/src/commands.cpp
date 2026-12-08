@@ -16,6 +16,7 @@
 #include <segment.hpp>
 
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 
 namespace commands {
@@ -39,7 +40,7 @@ namespace commands {
                 default:
                     if (c < 0x20) {
                         char buf[8];
-                        std::snprintf(buf, sizeof(buf), "\\u%04x", c);
+                        qsnprintf(buf, sizeof(buf), "\\u%04x", c);
                         out += buf;
                     }
                     else {
@@ -110,15 +111,19 @@ namespace commands {
         // --- команды ---
 
         std::string cmdPing(const std::string& id) {
-            qstring input;
-            get_input_file_path(&input);
+            // get_kernel_version заполняет буфер, а не возвращает указатель.
+            char idaVersion[64]{};
+            get_kernel_version(idaVersion, sizeof(idaVersion));
+            idaVersion[sizeof(idaVersion) - 1] = '\0';
 
-            // Версию IDA отдаём строкой — у SDK нет удобного числового поля.
-            const char* idaVersion = get_kernel_version();
+            // get_input_file_path тоже пишет в буфер.
+            char input[MAXSTR];
+            input[0] = '\0';
+            get_input_file_path(input, sizeof(input));
 
             std::string result = "{\"version\":" + str(CS2_BRIDGE_VERSION) +
-                                 ",\"ida\":" + str(idaVersion ? idaVersion : "?") +
-                                 ",\"input\":" + str(std::string(input.c_str())) +
+                                 ",\"ida\":" + str(idaVersion) +
+                                 ",\"input\":" + str(std::string(input)) +
                                  ",\"imagebase\":" + num(get_imagebase()) +
                                  ",\"autoanalysis\":" +
                                  std::string(auto_is_ok() ? "true" : "false") + "}";
