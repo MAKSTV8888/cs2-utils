@@ -9,14 +9,19 @@
 
 **https://github.com/HexRaysSA/ida-sdk/releases**
 
-Для 9.3 берём `v9.3.1-sdk.1` → `ida-sdk-windows.zip` (около 12 МБ).
+Для 9.3 берём релиз `v9.3.1-sdk.1` и файл **`ida-sdk-9.3.1-sdk.1-windows.zip`** (11.6 МБ).
+
+В том же релизе лежит `ida-sdk-windows.zip` (4.8 МБ) — это НЕ SDK, а только
+runtime-часть (`cfg`, `loaders`, `plugins`, `procs`, `idc`, `makefile`). Заголовков
+`ida.hpp` и `ida.lib` в нём нет, собрать плагин не получится.
+
+В архиве три папки: `sdk`, `idapython`, `dbgsrv`. Нужна `sdk`.
 
 ```bat
-mkdir C:\idasdk
-:: распаковать архив так, чтобы получилось:
-::   C:\idasdk\include\
-::   C:\idasdk\lib\x64_win_vc_64\
-setx IDASDK C:\idasdk
+:: распаковать архив в C:\idasdk2  → получится C:\idasdk2\sdk\
+dir /s /b C:\idasdk2\sdk\ida.hpp     :: C:\idasdk2\sdk\include\ida.hpp
+dir /s /b C:\idasdk2\sdk\ida.lib     :: C:\idasdk2\sdk\lib\x64_win_vc_64\ida.lib
+setx IDASDK C:\idasdk2\sdk
 ```
 
 `setx` сохраняет переменную между сессиями. После этого **закрыть и заново
