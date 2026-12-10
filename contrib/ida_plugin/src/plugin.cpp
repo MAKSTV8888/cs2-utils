@@ -17,15 +17,25 @@
 
 namespace {
 
-    // Файл, в который плагин пишет номер TCP-порта. Программа читает его,
-    // чтобы найти мост, не спрашивая пользователя.
+    // Куда плагин пишет номер TCP-порта.
+    //
+    // %APPDATA% и %LOCALAPPDATA% не трогаем: там живут чужие данные, и мусорить
+    // в профиле пользователя незачем. Порядок выбора:
+    //   1. IDAUSR/plugins/bridge.port — наш же профиль IDA, его ставит программа
+    //   2. %TEMP%/cs2-utils/bridge.port — если IDAUSR не задан
     std::string resolvePortFile() {
         char buf[MAX_PATH]{};
-        DWORD n = GetEnvironmentVariableA("LOCALAPPDATA", buf, MAX_PATH);
-        if (n == 0 || n >= MAX_PATH)
-            return "cs2_bridge.port";
 
-        std::string dir(buf);
+        DWORD n = GetEnvironmentVariableA("IDAUSR", buf, MAX_PATH);
+        if (n > 0 && n < MAX_PATH) {
+            std::string dir(buf);
+            dir += "\\plugins";
+            CreateDirectoryA(dir.c_str(), nullptr);
+            return dir + "\\bridge.port";
+        }
+
+        n = GetEnvironmentVariableA("TEMP", buf, MAX_PATH);
+        std::string dir = (n > 0 && n < MAX_PATH) ? std::string(buf) : std::string(".");
         dir += "\\cs2-utils";
         CreateDirectoryA(dir.c_str(), nullptr);
         return dir + "\\bridge.port";
@@ -75,8 +85,9 @@ plugin_t PLUGIN = {
     "cs2_bridge: мост к cs2-utils",   // комментарий в статусной строке
     "Мост между cs2-utils и открытой базой IDA.\n"
     "\n"
-    "Слушает 127.0.0.1 на случайном порту, номер порта пишет в\n"
-    "%LOCALAPPDATA%\\cs2-utils\\bridge.port.\n"
+    "Слушает 127.0.0.1 на случайном порту. Номер порта пишет в\n"
+    "$IDAUSR\\plugins\\bridge.port, а если IDAUSR не задан — в\n"
+    "%TEMP%\\cs2-utils\\bridge.port.\n"
     "\n"
     "Команды: ping, list_functions, read_bytes, goto, segments.\n",
     "cs2_bridge",

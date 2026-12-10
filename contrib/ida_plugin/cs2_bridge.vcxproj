@@ -24,8 +24,10 @@
     <ClCompile Include="src\plugin.cpp" />
     <ClCompile Include="src\bridge_server.cpp" />
     <ClCompile Include="src\commands.cpp" />
+    <ClCompile Include="src\json_wire.cpp" />
     <ClInclude Include="include\bridge.h" />
     <ClInclude Include="include\commands.h" />
+    <ClInclude Include="include\json_wire.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

@@ -6,24 +6,34 @@ cs2_bridge_9.dll — плагин-мост для IDA 9.x
 
 УСТАНОВКА
 ---------
-1. Скопировать cs2_bridge_9.dll в папку плагинов IDA:
+1. Положить cs2_bridge_9.dll в папку плагинов своего профиля.
+
+   Программа делает это сама: копирует .dll в свою папку и запускает IDA
+   с переменной IDAUSR, указывающей на неё. Профиль пользователя
+   (%APPDATA%\Hex-Rays) при этом не трогается.
+
+   Для ручной проверки можно временно положить сюда:
 
        %APPDATA%\Hex-Rays\IDA Pro\plugins\
 
-   (для IDA 9.x путь именно такой; программа подсовывает свой IDAUSR,
-    но для ручной проверки проще положить сюда)
+   но это только для теста, штатный путь — через IDAUSR.
 
 2. Запустить IDA, открыть любой .dll.
 3. В Output window должно появиться:
 
        [cs2_bridge] listening on 127.0.0.1:53412
-       (port file: C:\Users\<ты>\AppData\Local\cs2-utils\bridge.port)
+       (port file: <IDAUSR>\plugins\bridge.port)
+
+   Файл с номером порта плагин пишет в IDAUSR\plugins\bridge.port.
+   Если IDAUSR не задан — во %TEMP%\cs2-utils\bridge.port.
+   %APPDATA% и %LOCALAPPDATA% плагин не трогает вообще.
 
 ПРОВЕРКА
 --------
 PowerShell:
 
-    $port = Get-Content "$env:LOCALAPPDATA\cs2-utils\bridge.port"
+    # путь взять из строки "port file:" в Output window IDA
+    $port = Get-Content "D:\cs2-utils\ida_user\plugins\bridge.port"
     $c = New-Object Net.Sockets.TcpClient("127.0.0.1", [int]$port)
     $s = $c.GetStream()
     $w = New-Object IO.StreamWriter($s); $w.AutoFlush = $true
@@ -31,7 +41,7 @@ PowerShell:
     $w.WriteLine('{"id":1,"cmd":"ping"}')
     $r.ReadLine()
 
-Ожидаемый ответ:
+Ожидаемый ответ (id возвращается тем же, чем пришёл — и числом, и строкой):
 
     {"id":1,"ok":true,"result":{"version":"0.1.0","ida":"9.3...","input":"...",
      "imagebase":...,"autoanalysis":true}}

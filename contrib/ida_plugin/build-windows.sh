@@ -23,7 +23,7 @@ CFLAGS=(-target x86_64-windows-gnu -std=c++17
         -Wno-nullability-completeness -Wno-unknown-warning-option
         -I"$HERE/include" -I"$IDASDK/include")
 
-for f in plugin bridge_server commands; do
+for f in plugin bridge_server commands json_wire; do
     echo "== $f.cpp"
     "$ZIG" c++ "${CFLAGS[@]}" -c "$HERE/src/$f.cpp" -o "$OUT/$f.o"
 done
@@ -31,7 +31,7 @@ done
 echo "== линковка"
 "$ZIG" c++ -target x86_64-windows-gnu -shared \
     -o "$OUT/cs2_bridge_9.dll" \
-    "$OUT/plugin.o" "$OUT/bridge_server.o" "$OUT/commands.o" \
+    "$OUT/plugin.o" "$OUT/bridge_server.o" "$OUT/commands.o" "$OUT/json_wire.o" \
     "$HERE/exports.def" \
     -L"$IDASDK/lib/x64_win_64" -lida -lws2_32
 

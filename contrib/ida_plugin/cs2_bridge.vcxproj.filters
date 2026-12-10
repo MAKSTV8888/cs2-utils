@@ -12,9 +12,11 @@
     <ClCompile Include="src\plugin.cpp"><Filter>src</Filter></ClCompile>
     <ClCompile Include="src\bridge_server.cpp"><Filter>src</Filter></ClCompile>
     <ClCompile Include="src\commands.cpp"><Filter>src</Filter></ClCompile>
+    <ClCompile Include="src\json_wire.cpp"><Filter>src</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\bridge.h"><Filter>include</Filter></ClInclude>
     <ClInclude Include="include\commands.h"><Filter>include</Filter></ClInclude>
+    <ClInclude Include="include\json_wire.h"><Filter>include</Filter></ClInclude>
   </ItemGroup>
 </Project>
