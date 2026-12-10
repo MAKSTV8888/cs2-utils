@@ -57,16 +57,23 @@ IDA не увидит плагин.
 
 ## 3. Установка
 
-Плагин не копируется в `%APPDATA%\Hex-Rays\IDA Pro\plugins`. Программа
-подсовывает свой профиль через `IDAUSR`:
+Профиль пользователя (`%APPDATA%\Hex-Rays`) не трогаем. Программа кладёт `.dll`
+в свою папку и запускает IDA так, чтобы та нашла плагин.
+
+Для ручной проверки — одноразовый запуск без копирования в чужие папки:
 
 ```bat
-mkdir D:\cs2-utils\ida_user\plugins
-copy bin\Release\plugins\cs2_bridge_9.dll D:\cs2-utils\ida_user\plugins\
+set IDAUSR=D:\cs2-utils\ida_user
+set CS2_BRIDGE_PORT_FILE=D:\cs2-utils\temp\bridge.port
+"C:\Program Files\IDA 9.3\ida64.exe"
 ```
 
-Дальше IDA запускается с `IDAUSR=D:\cs2-utils\ida_user` — этим занимается
-сама программа, вручную ничего делать не надо.
+`CS2_BRIDGE_PORT_FILE` — единственный путь, куда плагин пишет файл с номером
+порта. Переменную всегда задаёт программа. Если её нет (IDA открыта вручную) —
+файл не создаётся вообще, порт виден только в Output window.
+
+Плагин **сам не выбирает путей и не создаёт папок**: ни `%APPDATA%`, ни
+`%LOCALAPPDATA%`, ни `%TEMP%`.
 
 ## 4. Проверка
 
@@ -78,13 +85,13 @@ copy bin\Release\plugins\cs2_bridge_9.dll D:\cs2-utils\ida_user\plugins\
 3. Проверить порт:
 
 ```bat
-type %LOCALAPPDATA%\cs2-utils\bridge.port
+type D:\cs2-utils\temp\bridge.port
 ```
 
 4. Пнуть мост (PowerShell):
 
 ```powershell
-$port = Get-Content "$env:LOCALAPPDATA\cs2-utils\bridge.port"
+$port = Get-Content "D:\cs2-utils\temp\bridge.port"
 $c = New-Object Net.Sockets.TcpClient("127.0.0.1", [int]$port)
 $s = $c.GetStream(); $w = New-Object IO.StreamWriter($s); $w.AutoFlush = $true
 $r = New-Object IO.StreamReader($s)

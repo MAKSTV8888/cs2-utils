@@ -19,33 +19,38 @@ namespace {
 
     // Куда плагин пишет номер TCP-порта.
     //
-    // %APPDATA% и %LOCALAPPDATA% не трогаем: там живут чужие данные, и мусорить
-    // в профиле пользователя незачем. Порядок выбора:
-    //   1. IDAUSR/plugins/bridge.port — наш же профиль IDA, его ставит программа
-    //   2. %TEMP%/cs2-utils/bridge.port — если IDAUSR не задан
+    // Плагин сам ничего не выбирает и никаких папок не создаёт. Путь приходит
+    // от нашей программы через переменную окружения при запуске IDA:
+    //   CS2_BRIDGE_PORT_FILE=<temp нашей программы>\bridge.port
+    //
+    // Нет переменной — порт не пишется никуда. Это штатный режим, когда IDA
+    // открыта вручную, без программы.
+    //
+    // %APPDATA%, %LOCALAPPDATA%, IDAUSR и %TEMP% не используются: файлы
+    // создаются только в папке нашей программы и рядом с плагином.
     std::string resolvePortFile() {
         char buf[MAX_PATH]{};
 
-        DWORD n = GetEnvironmentVariableA("IDAUSR", buf, MAX_PATH);
-        if (n > 0 && n < MAX_PATH) {
-            std::string dir(buf);
-            dir += "\\plugins";
-            CreateDirectoryA(dir.c_str(), nullptr);
-            return dir + "\\bridge.port";
-        }
+        DWORD n = GetEnvironmentVariableA("CS2_BRIDGE_PORT_FILE", buf, MAX_PATH);
+        if (n > 0 && n < MAX_PATH)
+            return std::string(buf);
 
-        n = GetEnvironmentVariableA("TEMP", buf, MAX_PATH);
-        std::string dir = (n > 0 && n < MAX_PATH) ? std::string(buf) : std::string(".");
-        dir += "\\cs2-utils";
-        CreateDirectoryA(dir.c_str(), nullptr);
-        return dir + "\\bridge.port";
+        return {};
     }
 
     struct plugin_ctx_t : public plugmod_t {
         bool started = false;
 
         plugin_ctx_t() {
-            started = bridge::start(resolvePortFile());
+            std::string portFile = resolvePortFile();
+            if (portFile.empty()) {
+                // Запущено вручную, без нашей программы — только слушаем порт,
+                // файл с номером не нужен.
+                msg("[cs2_bridge] CS2_BRIDGE_PORT_FILE не задан, "
+                    "порт будет только в этом окне\n");
+            }
+
+            started = bridge::start(portFile);
             if (!started)
                 msg("[cs2_bridge] не удалось поднять сервер\n");
         }
@@ -85,9 +90,10 @@ plugin_t PLUGIN = {
     "cs2_bridge: мост к cs2-utils",   // комментарий в статусной строке
     "Мост между cs2-utils и открытой базой IDA.\n"
     "\n"
-    "Слушает 127.0.0.1 на случайном порту. Номер порта пишет в\n"
-    "$IDAUSR\\plugins\\bridge.port, а если IDAUSR не задан — в\n"
-    "%TEMP%\\cs2-utils\\bridge.port.\n"
+    "Слушает 127.0.0.1 на случайном порту. Файл с номером порта пишет\n"
+    "по пути из переменной окружения CS2_BRIDGE_PORT_FILE, которую задаёт\n"
+    "программа cs2-utils. Если переменной нет — файл не создаётся вообще,\n"
+    "номер порта виден только в Output window.\n"
     "\n"
     "Команды: ping, list_functions, read_bytes, goto, segments.\n",
     "cs2_bridge",

@@ -122,8 +122,18 @@ namespace bridge {
         }
 
         std::string writePortFile() {
-            // Пишем путь к файлу порта и сам номер — программе нужно только число,
-            // но путь в логе помогает, когда что-то не находится.
+            // Пустой путь — режим ручного запуска IDA: файл не нужен,
+            // номер порта сообщим только в Output window.
+            if (g_portFile.empty()) {
+                sockaddr_in addr{};
+                int len = sizeof(addr);
+                if (::getsockname(g_listen, reinterpret_cast<sockaddr*>(&addr), &len) != 0)
+                    return {};
+                char buf[32];
+                qsnprintf(buf, sizeof(buf), "%u", ntohs(addr.sin_port));
+                return buf;
+            }
+
             std::ofstream f(g_portFile, std::ios::trunc);
             if (!f.is_open())
                 return {};
@@ -179,6 +189,8 @@ namespace bridge {
 
         std::string port = writePortFile();
         if (port.empty()) {
+            // Порт занялся, но узнать его не удалось — не отдаём наружу
+            // неизвестный порт, честно падаем.
             ::closesocket(g_listen);
             g_listen = INVALID_SOCKET;
             WSACleanup();
@@ -189,8 +201,12 @@ namespace bridge {
         g_running = true;
         g_thread = std::thread(serverLoop);
 
-        msg("[cs2_bridge] listening on 127.0.0.1:%s (port file: %s)\n",
-            port.c_str(), portFile.c_str());
+        if (portFile.empty())
+            msg("[cs2_bridge] listening on 127.0.0.1:%s (файл порта не создаётся)\n",
+                port.c_str());
+        else
+            msg("[cs2_bridge] listening on 127.0.0.1:%s (port file: %s)\n",
+                port.c_str(), portFile.c_str());
 
         return true;
     }
@@ -217,7 +233,8 @@ namespace bridge {
             g_thread.join();
 
         // Файл порта удаляем: программа по его отсутствию понимает, что IDA закрыта.
-        DeleteFileA(g_portFile.c_str());
+        if (!g_portFile.empty())
+            DeleteFileA(g_portFile.c_str());
 
         WSACleanup();
     }
