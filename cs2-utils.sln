@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.37824.6 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "core", "projects\core\core.vcxproj", "{7C1E4B2A-9D3F-4A55-B6E8-1F0C2D4A7B91}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ftxui", "thirdparty\ftxui\ftxui.vcxproj", "{6E2A4D19-8C33-4B71-9F05-A7D1E3C48B26}"
+EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cs2_bridge", "contrib\ida_plugin\cs2_bridge.vcxproj", "{B3A5E1C7-4D62-4F19-8A3B-2C9E7D6F1A58}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "analyzer", "projects\analyzer\analyzer.vcxproj", "{435F0A6E-AA33-490F-A026-C5DDB9C1D34C}"
@@ -41,6 +43,10 @@ Global
 		{B3A5E1C7-4D62-4F19-8A3B-2C9E7D6F1A58}.Release|x64.Build.0 = Release|x64
 		{B3A5E1C7-4D62-4F19-8A3B-2C9E7D6F1A58}.Release|x86.ActiveCfg = Release|x64
 		{B3A5E1C7-4D62-4F19-8A3B-2C9E7D6F1A58}.Release|x86.Build.0 = Release|x64
+		{6E2A4D19-8C33-4B71-9F05-A7D1E3C48B26}.Debug|x64.ActiveCfg = Debug|x64
+		{6E2A4D19-8C33-4B71-9F05-A7D1E3C48B26}.Debug|x64.Build.0 = Debug|x64
+		{6E2A4D19-8C33-4B71-9F05-A7D1E3C48B26}.Release|x64.ActiveCfg = Release|x64
+		{6E2A4D19-8C33-4B71-9F05-A7D1E3C48B26}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    FTXUI 7.0.3 как статическая библиотека.
+    Собирается один раз, даёт ftxui.lib, к которому линкуется основное приложение.
+    Список исходников = цели screen/dom/component из официального CMakeLists.txt FTXUI.
+  -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\ftxui\component\animation.cpp" />
+    <ClCompile Include="src\ftxui\component\app.cpp" />
+    <ClCompile Include="src\ftxui\component\button.cpp" />
+    <ClCompile Include="src\ftxui\component\catch_event.cpp" />
+    <ClCompile Include="src\ftxui\component\checkbox.cpp" />
+    <ClCompile Include="src\ftxui\component\collapsible.cpp" />
+    <ClCompile Include="src\ftxui\component\component.cpp" />
+    <ClCompile Include="src\ftxui\component\component_options.cpp" />
+    <ClCompile Include="src\ftxui\component\container.cpp" />
+    <ClCompile Include="src\ftxui\component\dropdown.cpp" />
+    <ClCompile Include="src\ftxui\component\event.cpp" />
+    <ClCompile Include="src\ftxui\component\hoverable.cpp" />
+    <ClCompile Include="src\ftxui\component\input.cpp" />
+    <ClCompile Include="src\ftxui\component\maybe.cpp" />
+    <ClCompile Include="src\ftxui\component\menu.cpp" />
+    <ClCompile Include="src\ftxui\component\modal.cpp" />
+    <ClCompile Include="src\ftxui\component\radiobox.cpp" />
+    <ClCompile Include="src\ftxui\component\renderer.cpp" />
+    <ClCompile Include="src\ftxui\component\resizable_split.cpp" />
+    <ClCompile Include="src\ftxui\component\slider.cpp" />
+    <ClCompile Include="src\ftxui\component\task.cpp" />
+    <ClCompile Include="src\ftxui\component\task_queue.cpp" />
+    <ClCompile Include="src\ftxui\component\task_runner.cpp" />
+    <ClCompile Include="src\ftxui\component\terminal_input_parser.cpp" />
+    <ClCompile Include="src\ftxui\component\util.cpp" />
+    <ClCompile Include="src\ftxui\component\window.cpp" />
+    <ClCompile Include="src\ftxui\dom\automerge.cpp" />
+    <ClCompile Include="src\ftxui\dom\blink.cpp" />
+    <ClCompile Include="src\ftxui\dom\bold.cpp" />
+    <ClCompile Include="src\ftxui\dom\border.cpp" />
+    <ClCompile Include="src\ftxui\dom\box_helper.cpp" />
+    <ClCompile Include="src\ftxui\dom\canvas.cpp" />
+    <ClCompile Include="src\ftxui\dom\clear_under.cpp" />
+    <ClCompile Include="src\ftxui\dom\color.cpp" />
+    <ClCompile Include="src\ftxui\dom\composite_decorator.cpp" />
+    <ClCompile Include="src\ftxui\dom\dbox.cpp" />
+    <ClCompile Include="src\ftxui\dom\dim.cpp" />
+    <ClCompile Include="src\ftxui\dom\flex.cpp" />
+    <ClCompile Include="src\ftxui\dom\flexbox.cpp" />
+    <ClCompile Include="src\ftxui\dom\flexbox_config.cpp" />
+    <ClCompile Include="src\ftxui\dom\flexbox_helper.cpp" />
+    <ClCompile Include="src\ftxui\dom\focus.cpp" />
+    <ClCompile Include="src\ftxui\dom\frame.cpp" />
+    <ClCompile Include="src\ftxui\dom\gauge.cpp" />
+    <ClCompile Include="src\ftxui\dom\graph.cpp" />
+    <ClCompile Include="src\ftxui\dom\gridbox.cpp" />
+    <ClCompile Include="src\ftxui\dom\hbox.cpp" />
+    <ClCompile Include="src\ftxui\dom\hyperlink.cpp" />
+    <ClCompile Include="src\ftxui\dom\inverted.cpp" />
+    <ClCompile Include="src\ftxui\dom\italic.cpp" />
+    <ClCompile Include="src\ftxui\dom\linear_gradient.cpp" />
+    <ClCompile Include="src\ftxui\dom\node.cpp" />
+    <ClCompile Include="src\ftxui\dom\node_decorator.cpp" />
+    <ClCompile Include="src\ftxui\dom\paragraph.cpp" />
+    <ClCompile Include="src\ftxui\dom\reflect.cpp" />
+    <ClCompile Include="src\ftxui\dom\scroll_indicator.cpp" />
+    <ClCompile Include="src\ftxui\dom\selection.cpp" />
+    <ClCompile Include="src\ftxui\dom\selection_style.cpp" />
+    <ClCompile Include="src\ftxui\dom\separator.cpp" />
+    <ClCompile Include="src\ftxui\dom\size.cpp" />
+    <ClCompile Include="src\ftxui\dom\spinner.cpp" />
+    <ClCompile Include="src\ftxui\dom\strikethrough.cpp" />
+    <ClCompile Include="src\ftxui\dom\table.cpp" />
+    <ClCompile Include="src\ftxui\dom\text.cpp" />
+    <ClCompile Include="src\ftxui\dom\underlined.cpp" />
+    <ClCompile Include="src\ftxui\dom\underlined_double.cpp" />
+    <ClCompile Include="src\ftxui\dom\util.cpp" />
+    <ClCompile Include="src\ftxui\dom\vbox.cpp" />
+    <ClCompile Include="src\ftxui\screen\box.cpp" />
+    <ClCompile Include="src\ftxui\screen\color.cpp" />
+    <ClCompile Include="src\ftxui\screen\color_info.cpp" />
+    <ClCompile Include="src\ftxui\screen\screen.cpp" />
+    <ClCompile Include="src\ftxui\screen\string.cpp" />
+    <ClCompile Include="src\ftxui\screen\surface.cpp" />
+    <ClCompile Include="src\ftxui\screen\terminal.cpp" />
+    <ClCompile Include="src\ftxui\util\ref.cpp" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{6E2A4D19-8C33-4B71-9F05-A7D1E3C48B26}</ProjectGuid>
+    <RootNamespace>ftxui</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)bin\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)obj\ftxui\$(Configuration)\</IntDir>
+    <TargetName>ftxui</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level1</WarningLevel>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
